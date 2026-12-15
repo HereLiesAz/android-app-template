@@ -7,3 +7,11 @@ build/
 **/build/
 .cxx/
 .externalNativeBuild/
+
+*.jks
+*.keystore
+*.p12
+*.pem
+.env
+.kotlin/
+node_modules/

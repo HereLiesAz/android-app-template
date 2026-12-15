@@ -1,0 +1,21 @@
+# Exact stable versions; update together against the published compatibility matrix.
+[versions]
+agp = "9.4.1"
+kotlin = "2.5.0"
+compose = "1.13.0"
+activity = "1.13.0"
+aznavrail = "12.5"
+foojay = "1.2.0"
+
+[libraries]
+activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
+az-updates = { module = "com.github.HereLiesAz.AzNavRail:aznavrail-updates", version.ref = "aznavrail" }
+az-updates-play = { module = "com.github.HereLiesAz.AzNavRail:aznavrail-updates-play", version.ref = "aznavrail" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-kmp-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose" }
+compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+foojay = { id = "org.gradle.toolchains.foojay-resolver-convention", version.ref = "foojay" }

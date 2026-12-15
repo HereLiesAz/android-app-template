@@ -1,7 +1,22 @@
+import java.util.Properties
+
 plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.plugin.compose")
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.compose.compiler)
 }
+
+val baseline = Properties().apply {
+    rootProject.file("version.properties").inputStream().use { load(it) }
+}
+val versionParts = listOf("versionMajor", "versionMinor", "versionPatch", "versionBuild")
+val localVersion = versionParts.joinToString(".") { baseline.getProperty(it).trim() }
+val resolvedVersionName = providers.gradleProperty("versionNameOverride")
+    .orElse(providers.gradleProperty("versionName")).orElse(localVersion)
+val resolvedVersionCode = providers.gradleProperty("versionCodeOverride")
+    .orElse(providers.gradleProperty("versionCode")).orElse(baseline.getProperty("versionCode", "1"))
+val playUpdates = providers.gradleProperty("enablePlayUpdates").map(String::toBooleanStrict).get()
+val displayName = providers.gradleProperty("appName").get()
+val repository = providers.gradleProperty("appRepository").get()
 
 android {
     namespace = "com.hereliesaz.templateapp"
@@ -11,27 +26,40 @@ android {
         applicationId = "com.hereliesaz.templateapp"
         minSdk = 28
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = resolvedVersionCode.get().toInt()
+        versionName = resolvedVersionName.get()
+        resValue("string", "app_name", displayName)
+        resValue("string", "app_repository", repository)
     }
 
     buildFeatures {
         compose = true
+        resValues = true
     }
+    sourceSets.getByName("main").kotlin.srcDir(
+        if (playUpdates) "src/playUpdates/kotlin" else "src/githubUpdates/kotlin"
+    )
 
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    buildTypes {
+        getByName("release") {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // The central publisher injects signing credentials at build time.
+        }
+    }
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
     }
 }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2026.09.00")
-    implementation(composeBom)
-    androidTestImplementation(composeBom)
-
-    implementation("androidx.activity:activity-compose:1.13.0")
-    implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.ui:ui-tooling-preview")
-    implementation("androidx.compose.material3:material3")
-    debugImplementation("androidx.compose.ui:ui-tooling")
+    implementation(project(":shared"))
+    implementation(libs.activity.compose)
+    implementation(libs.az.updates)
+    if (playUpdates) implementation(libs.az.updates.play)
 }
