@@ -53,7 +53,9 @@ kotlin {
             implementation(compose.ui)
         }
         commonTest.dependencies { implementation(kotlin("test")) }
-        desktopMain.dependencies { implementation(compose.desktop.currentOs) }
+        val desktopMain by getting {
+            dependencies { implementation(compose.desktop.currentOs) }
+        }
     }
 }
 

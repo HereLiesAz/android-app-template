@@ -8,7 +8,7 @@ from urllib.parse import quote
 site = Path("shared/build/dist/wasmJs/productionExecutable")
 if not (site / "index.html").is_file() or not (site / "templateApp.js").is_file():
     raise SystemExit("Build the production Wasm distribution first.")
-files = sorted(p for p in site.rglob("*") if p.is_file() and p.name != "service-worker.js")
+files = sorted(p for p in site.rglob("*") if p.is_file() and p.name not in {"service-worker.js", ".nojekyll"})
 if any(p.is_symlink() for p in files):
     raise SystemExit("Unexpected symlink in PWA output.")
 digest = hashlib.sha256()
@@ -35,8 +35,7 @@ self.addEventListener("fetch", event => {
   if (event.request.method !== "GET" || !event.request.url.startsWith(self.registration.scope)) return;
   event.respondWith(caches.open(CACHE).then(async cache => {
     if (event.request.mode === "navigate") {
-      try { return await fetch(event.request); }
-      catch { return await cache.match("./index.html") || Response.error(); }
+      return await cache.match("./index.html") || fetch(event.request);
     }
     return await cache.match(event.request) || fetch(event.request);
   }));

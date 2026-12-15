@@ -3,6 +3,11 @@
 name: Android Play Release
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the signed bundle to the reviewed Play track
+        type: boolean
+        default: false
 jobs:
   hand-off:
     runs-on: ubuntu-latest

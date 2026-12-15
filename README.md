@@ -28,7 +28,7 @@ Hot Reload uses the desktop target, not Android Live Edit. Install the Kotlin Mu
 
 Desktop packages: :shared:packageMsi (Windows), :shared:packageDmg (macOS), :shared:packageDeb and :shared:packageRpm (Linux). Install packaging tools as needed. These are development commands, not independent release publishers.
 
-PWA resources live in shared/src/wasmJsMain. The post-build script generates a content-versioned service worker for offline installation, and all URLs are relative for project Pages. Production output is shared/build/dist/wasmJs/productionExecutable. Serve over HTTPS or localhost; test installation and offline reload before publishing.
+PWA resources live in shared/src/wasmJsMain. The post-build script generates a content-versioned service worker for offline installation, and all URLs are relative for project Pages. Production output is shared/build/dist/wasmJs/productionExecutable. Serve over HTTPS or localhost; test installation and offline reload before publishing. Run `python3 scripts/test_prepare_pwa.py` for the generator's independent fixtures.
 
 ## Workflows
 
