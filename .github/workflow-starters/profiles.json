@@ -1,0 +1,102 @@
+{
+  "_status": "Examples for central review only. Not dispatch payloads; replace placeholders and review exact source hashes. No executor consumes this file automatically.",
+  "android-github-release": {
+    "signing": "raw-jks",
+    "java_version": "21",
+    "google_services": "none",
+    "inject_signing_args": true,
+    "build_command": "./gradlew :app:assembleRelease --no-daemon --stacktrace -PversionNameOverride=\"$VERSION\"",
+    "artifact_glob": "app/build/outputs/apk/release/*.apk",
+    "mapping_file": "app/build/outputs/mapping/release/mapping.txt",
+    "app_name": "SET_APP_NAME",
+    "smoke_test": true,
+    "setup_android": true,
+    "android_packages": "platform-tools platforms;android-37",
+    "package_name": "SET_APPLICATION_ID"
+  },
+  "android-play-release": {
+    "signing": "raw-jks",
+    "java_version": "21",
+    "google_services": "none",
+    "inject_signing_args": true,
+    "package_name": "SET_APPLICATION_ID",
+    "build_command": "./gradlew :app:bundleRelease -PenablePlayUpdates=true --no-daemon --stacktrace",
+    "aab_glob": "app/build/outputs/bundle/release/*.aab",
+    "mapping_file": "app/build/outputs/mapping/release/mapping.txt",
+    "publish_on_push": false,
+    "publish_default": false,
+    "tracks": [
+      {
+        "track": "internal",
+        "status": "completed"
+      }
+    ],
+    "release_app_name": "SET_APP_NAME",
+    "setup_android": true,
+    "android_packages": "platform-tools platforms;android-37",
+    "version_arg": "versionCode"
+  },
+  "multi-platform-app-release": {
+    "version_contract": true,
+    "serialize": true,
+    "prepare_command": "test -n \"$VERSION\" && printf \"version=%s\\ntag=%s\\n\" \"$VERSION\" \"$VERSION\" >> \"$GITHUB_OUTPUT\"",
+    "allow_partial": false,
+    "release_when": "always",
+    "tag_mode": "prepare-output",
+    "force_tag": false,
+    "prerelease": true,
+    "release_name_prefix": "SET_APP_NAME",
+    "matrix": {
+      "include": [
+        {
+          "os": "ubuntu-latest",
+          "java_version": "21",
+          "gradle": true,
+          "artifact_name": "desktop-linux",
+          "prepare": "sudo apt-get update && sudo apt-get install -y fakeroot rpm",
+          "build": "./gradlew :shared:desktopTest :shared:packageDeb :shared:packageRpm --no-daemon && mkdir -p dist && for ext in deb rpm; do files=(shared/build/compose/binaries/main/$ext/*.$ext); test \"${#files[@]}\" -eq 1 && test -f \"${files[0]}\" || exit 1; cp \"${files[0]}\" \"dist/linux-x64-$RELEASE_VERSION.$ext\"; done",
+          "artifact_path": "dist/*"
+        },
+        {
+          "os": "macos-latest",
+          "java_version": "21",
+          "gradle": true,
+          "artifact_name": "desktop-macos-arm64",
+          "build": "./gradlew :shared:desktopTest :shared:packageDmg --no-daemon && mkdir -p dist && files=(shared/build/compose/binaries/main/dmg/*.dmg); test \"${#files[@]}\" -eq 1 && test -f \"${files[0]}\" && cp \"${files[0]}\" \"dist/macos-arm64-$RELEASE_VERSION.dmg\"",
+          "artifact_path": "dist/*"
+        },
+        {
+          "os": "macos-15-intel",
+          "java_version": "21",
+          "gradle": true,
+          "artifact_name": "desktop-macos-x64",
+          "build": "./gradlew :shared:desktopTest :shared:packageDmg --no-daemon && mkdir -p dist && files=(shared/build/compose/binaries/main/dmg/*.dmg); test \"${#files[@]}\" -eq 1 && test -f \"${files[0]}\" && cp \"${files[0]}\" \"dist/macos-x64-$RELEASE_VERSION.dmg\"",
+          "artifact_path": "dist/*"
+        },
+        {
+          "os": "windows-latest",
+          "java_version": "21",
+          "gradle": true,
+          "shell": "pwsh",
+          "artifact_name": "desktop-windows",
+          "build": "./gradlew.bat :shared:desktopTest :shared:packageMsi --no-daemon; if ($LASTEXITCODE) { exit $LASTEXITCODE }; New-Item -ItemType Directory -Force dist | Out-Null; $files = @(Get-ChildItem shared/build/compose/binaries/main/msi/*.msi); if ($files.Count -ne 1) { throw \"Expected one MSI\" }; Copy-Item $files[0].FullName \"dist/windows-x64-$env:RELEASE_VERSION.msi\"",
+          "artifact_path": "dist/*"
+        }
+      ]
+    }
+  },
+  "github-pages-deploy": {
+    "java_version": "21",
+    "build_command": "./gradlew :shared:desktopTest :shared:wasmJsBrowserDistribution -PenablePwa=true --no-daemon && python3 scripts/prepare-pwa.py",
+    "site_dir": "shared/build/dist/wasmJs/productionExecutable",
+    "pages_branch": "gh-pages"
+  },
+  "optional_pwa_matrix_entry": {
+    "os": "ubuntu-latest",
+    "java_version": "21",
+    "gradle": true,
+    "artifact_name": "pwa",
+    "build": "./gradlew :shared:desktopTest :shared:wasmJsBrowserDistribution -PenablePwa=true --no-daemon && python3 scripts/prepare-pwa.py && mkdir -p dist && (cd shared/build/dist/wasmJs/productionExecutable && zip -q -r \"../../../../../dist/pwa-$RELEASE_VERSION.zip\" .)",
+    "artifact_path": "dist/pwa-*.zip"
+  }
+}

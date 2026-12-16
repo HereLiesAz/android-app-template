@@ -1,0 +1,15 @@
+# Inert trigger proposal, NOT an executable local workflow.
+# Submit exact source and reviewed profile to HereLiesAz/workflows. Do not move this file until admitted.
+name: Android Play Release
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the signed bundle to the reviewed Play track
+        type: boolean
+        default: false
+jobs:
+  hand-off:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Execution belongs to HereLiesAz/workflows"
