@@ -10,41 +10,54 @@
 # - If a genuinely new secret is required, declare its exact GitHub secret name
 #   and a plain-language purpose. Missing secret declarations are a policy error.
 #
-# CURRENT MENU
+# HOW A WORKFLOW GETS BOUND (read docs/CENTRAL_WORKFLOWS.md before enabling anything below)
+# - Listing a workflow here is a declaration, not an activation.
+# - Android/desktop/web release workflows bind only when the sha256 of this repository's trigger
+#   contract (.github/workflows/<slug>.yml) is registered in HereLiesAz/workflows together with a
+#   build profile. Until then the sync binds the file to an inert hand-off.
+# - `python3 scripts/render-contracts.py --name "My App" --package com.me.app` prints the hashes and the
+#   exact snippets for that central PR. Merge it first, then commit the contract files (`--write`).
+#
+# CURRENT MENU (the full menu is templates/repository-workflow-request.yml in HereLiesAz/workflows)
 # General:
-#   ci-validation            - build/test/validation
-#   codeql-scan              - CodeQL security scan
-#   issue-summary            - issue summarization
-#   jules-dispatch           - Jules request dispatch
-#   jules-glee               - Jules PR Glee audit
-#   jules-auto-assign        - Jules issue assignment
-#   context-backup           - repository context backup
-#   clear-cache              - cache cleanup
+#   ci-validation             - build/test/validation (target CI: runs here, reports centrally)
+#   codeql-scan               - CodeQL security scan
+#   workflow-hygiene-audit    - read-only report of legacy, disabled, deleted and duplicate workflows
+#   context-backup, clear-cache, issue-summary
 #
 # Android:
 #   android-dependency-update - managed Android native dependency refresh
-#   android-github-release    - build/sign APK and publish GitHub release
+#   android-github-release    - build/sign APK and publish a GitHub Release
 #   android-play-release      - build/sign AAB and publish to Google Play
 #
-# Releases / packages:
-#   artifact-github-release   - publish existing artifacts to GitHub Releases
-#   multi-platform-app-release- build/release a multi-platform application
-#   desktop-package           - native desktop packaging
-#   maven-package-publish     - Maven / GitHub Packages / JitPack-oriented publish
-#   node-package-publish      - Node package publishing
-#   azp-model-release         - managed model asset release
-#   azp-sign-release          - release signing
-#
-# Deployment:
-#   website-sftp-deploy       - build/deploy a website over SFTP
+# Desktop / web (Compose Multiplatform):
+#   desktop-package           - native installers: Linux .deb, macOS .dmg, Windows .msi
+#   github-pages-deploy       - build the web app (PWA) and publish it to this repository's GitHub Pages
+#   multi-platform-app-release- one release combining Android, desktop and web artifacts
 #
 # Request catalog workflows here by slug. The controller is the authority; this
 # file is a repository-side declaration, not an executable workflow.
 requested:
+  # --- on by default: no per-repository binding step needed -------------------------------------
   - ci-validation
   - codeql-scan
   - android-dependency-update
-  - android-github-release
+
+  # --- present but DISABLED. Enable one by (1) merging its profile into HereLiesAz/workflows,
+  #     (2) committing its trigger contract, (3) uncommenting it here. ---------------------------
+  # Android release. Needs secrets: KEYSTORE_RAW, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD.
+  # - android-github-release
+  # Google Play. Also needs PLAY_SERVICE_ACCOUNT_JSON, and the app created in Play Console with its
+  # first bundle uploaded by hand. Contract is manual-dispatch only.
+  # - android-play-release
+  # Desktop installers (Compose Desktop, :desktopApp). Contract is manual-dispatch only.
+  # - desktop-package
+  # Web app / PWA to GitHub Pages (:webApp, Kotlin/Wasm). Publishes on pushes to main that touch the web app.
+  # - github-pages-deploy
+  # Combined release. Pick the artifacts in its profile; see docs/CENTRAL_WORKFLOWS.md.
+  # - multi-platform-app-release
+  # Report legacy/disabled/deleted/duplicate workflows (read-only; run it from the central repo).
+  # - workflow-hygiene-audit
 
 # For a workflow that is not in the menu, describe the GENERAL capability needed.
 # Submit the implementation to HereLiesAz/workflows; do not implement it locally.

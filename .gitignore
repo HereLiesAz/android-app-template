@@ -7,3 +7,10 @@ build/
 **/build/
 .cxx/
 .externalNativeBuild/
+.kotlin/
+node_modules/
+*.jks
+*.keystore
+kotlin-js-store/
+.gradle-user/
+captures/

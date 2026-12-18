@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Template App</title>
+    <meta name="theme-color" content="#0b0b0b">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <style>
+        html, body { margin: 0; height: 100%; background: #0b0b0b; }
+    </style>
+    <script type="application/javascript" src="app.js"></script>
+</head>
+<body>
+<script>
+    // Offline shell and installability. Only on https or localhost, where service workers are allowed.
+    if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
+    }
+</script>
+</body>
+</html>

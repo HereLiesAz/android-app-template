@@ -7,7 +7,9 @@ pluginManagement {
 }
 
 dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    // The Kotlin/Wasm toolchain registers project repositories to download Node.js and Yarn for :webApp,
+    // which FAIL_ON_PROJECT_REPOS rejects. Everything else still resolves from the repositories below.
+    repositoriesMode.set(RepositoriesMode.PREFER_PROJECT)
     repositories {
         google()
         mavenCentral()
@@ -15,4 +17,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "TemplateApp"
-include(":app")
+include(":shared", ":androidApp", ":desktopApp", ":webApp")
