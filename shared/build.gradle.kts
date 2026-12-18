@@ -26,7 +26,10 @@ val desktopPackage = "com.hereliesaz.templateapp"
 kotlin {
     android {
         namespace = "com.hereliesaz.templateapp.shared"
-        compileSdk = 37
+        // Compose 1.13 artifacts require compileSdk 37.1 or newer.
+        compileSdk {
+            version = release(37) { minorApiLevel = 2 }
+        }
         minSdk = 28
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
     }
