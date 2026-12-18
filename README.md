@@ -11,7 +11,7 @@ Modern Android application starter for HereLiesAz repositories. Android is the s
 
 ## Start a project
 
-Rename com.hereliesaz.templateapp everywhere (including source directories, namespace, application ID, desktop entry point and bundle ID), rootProject.name, appName and appRepository in gradle.properties, Linux package name, Windows installer UUID, shared desktop/browser title and web manifest. Replace placeholder icons and complete docs/TERMS_OF_SERVICE.md before publishing. Never reset version counters for an existing product.
+Run `python3 scripts/rename.py --package com.me.app --name "My App" --repository me/my-app`; it does the renames below in one step (the Windows installer UUID becomes a new random one) and leaves the update-check guards for the template's own repository alone. Review `git diff` afterwards. By hand, that means: rename com.hereliesaz.templateapp everywhere (including source directories, namespace, application ID, desktop entry point and bundle ID), rootProject.name, appName and appRepository in gradle.properties, Linux package name, Windows installer UUID, shared desktop/browser title and web manifest. Replace placeholder icons and complete docs/TERMS_OF_SERVICE.md before publishing. Never reset version counters for an existing product.
 
 Install Android SDK 37 and JDK 21. Use the checked-in wrapper.
 
