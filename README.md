@@ -6,7 +6,7 @@ Modern Android application starter for HereLiesAz repositories. Android is the s
 
 - Kotlin 2.5.0 and Compose Multiplatform 1.13.0 (bundled Hot Reload)
 - AGP 9.4.1 and Gradle wrapper 9.8.1: latest combination within the published Kotlin compatibility matrix, not unrelated newest toolchain versions
-- Android API 37 compile/target; minSdk 28; Java 21 build toolchain, JVM 17 bytecode
+- Android API 37 target and 37.2 compile (Compose 1.13 needs compileSdk 37.1+); minSdk 28; Java 21 build toolchain, JVM 17 bytecode
 - Version catalog, grouped Dependabot updates, edge-to-edge shared Material 3 UI and AzNavRail's standalone update checker
 
 ## Start a project

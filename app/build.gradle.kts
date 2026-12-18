@@ -20,7 +20,10 @@ val repository = providers.gradleProperty("appRepository").get()
 
 android {
     namespace = "com.hereliesaz.templateapp"
-    compileSdk = 37
+    // Compose 1.13 artifacts require compileSdk 37.1 or newer; targetSdk stays 37.
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "com.hereliesaz.templateapp"
