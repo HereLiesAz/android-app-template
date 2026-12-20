@@ -1,3 +1,6 @@
+# Ordinary CI stays local. Requests are non-executable and do not admit workflows.
+# The Worker selects reviewed CodeQL overflow automatically; do not specify an executor
+# or copy controller secrets. See HereLiesAz/workflows docs/WORKFLOW_POLICY.md.
 # Metadata only; central approval and registry binding are required before execution.
 # CI runs locally and reports via ci-report; never request a second CI executor.
 # See docs/WORKFLOWS.md and .github/workflow-starters/.
